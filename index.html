@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cartoon Studio Editor</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- HALAMAN 1: PROJECT HUB (DAFTAR PROYEK) -->
+  <section id="view-hub" class="view active">
+    <header class="topbar">
+      <div class="brand">CARTOON STUDIO</div>
+      <div class="hub-badge" id="storage-mode-badge">Local / Firebase Ready</div>
+    </header>
+
+    <div class="hub-body">
+      <div class="hub-hero">
+        <h1>Proyek Animasi</h1>
+        <p>Buat proyek baru yang kosong atau buka proyek yang tersimpan.</p>
+        <div class="new-proj-bar">
+          <input type="text" id="inp-new-project" placeholder="Nama proyek baru..." />
+          <button id="btn-create-project" class="btn-accent">+ Buat Kosong</button>
+        </div>
+      </div>
+
+      <div class="hub-list-header">
+        <span>Daftar Proyek</span>
+        <button id="btn-import-hub" class="btn-ghost">Import JSON</button>
+        <input type="file" id="file-import-hub" accept=".json" hidden />
+      </div>
+
+      <div id="project-list" class="project-list"></div>
+    </div>
+  </section>
+
+  <!-- HALAMAN 2: STUDIO EDITOR -->
+  <section id="view-editor" class="view">
+    <header class="topbar">
+      <button id="btn-back-hub" class="btn-ghost">&larr; Proyek</button>
+      <div class="proj-title-wrap">
+        <span id="active-project-title">Untitled</span>
+        <span id="save-status" class="save-dot">Tersimpan</span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-save-now" class="btn-accent-sm">Simpan</button>
+        <button id="btn-export" class="btn-ghost">JSON</button>
+      </div>
+    </header>
+
+    <!-- Viewport 3D (9:16) -->
+    <main id="viewport-wrap">
+      <div id="stage-frame">
+        <div id="empty-stage-hint">Stage kosong. Buka tab <b>Objek</b> untuk menambah karakter/properti.</div>
+        <div id="caption-preview"><span id="caption-text"></span></div>
+      </div>
+      <div id="viewport-badge">
+        <span id="time-readout">0.0s / 3.0s</span>
+      </div>
+    </main>
+
+    <!-- Studio Dock -->
+    <section id="studio-dock">
+      <div id="timeline-panel">
+        <div class="playback-bar">
+          <button id="btn-play" class="btn-accent">Play</button>
+          <button id="btn-stop" class="btn-dark">Stop</button>
+          <input type="range" id="scrubber" min="0" max="1" step="0.001" value="0" />
+        </div>
+        <div class="shots-strip-wrap">
+          <div id="shots-strip"></div>
+          <button id="btn-add-shot" class="btn-add">+ Shot</button>
+        </div>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="tab-scene">Shot & Teks</button>
+        <button class="tab-btn" data-tab="tab-objects">Objek & Pose</button>
+        <button class="tab-btn" data-tab="tab-camera">Kamera</button>
+      </nav>
+
+      <div id="tab-contents">
+        <!-- TAB 1: SHOT & CAPTION -->
+        <div id="tab-scene" class="tab-pane active">
+          <div class="form-row">
+            <label>Caption / Subtitle</label>
+            <input type="text" id="inp-caption" placeholder="Ketik dialog atau narasi adegan..." />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label>Durasi (detik)</label>
+              <input type="number" id="inp-duration" min="0.5" max="30" step="0.5" value="3" />
+            </div>
+            <div class="form-row">
+              <label>Warna Latar</label>
+              <input type="color" id="inp-bg" value="#1b2436" />
+            </div>
+          </div>
+          <button id="btn-del-shot" class="btn-danger full">Hapus Shot Ini</button>
+        </div>
+
+        <!-- TAB 2: OBJECTS & POSE -->
+        <div id="tab-objects" class="tab-pane">
+          <div class="toolbar-row">
+            <button id="btn-add-actor" class="btn-dark">+ Karakter</button>
+            <button id="btn-add-box" class="btn-dark">+ Kotak</button>
+            <button id="btn-add-ball" class="btn-dark">+ Bola</button>
+          </div>
+          <div class="form-row">
+            <label>Pilih Objek</label>
+            <select id="sel-object"></select>
+          </div>
+          <div id="object-inspector">
+            <div class="form-grid-3">
+              <div class="form-row">
+                <label>Pos X</label>
+                <input type="number" id="obj-x" step="0.1" />
+              </div>
+              <div class="form-row">
+                <label>Pos Y</label>
+                <input type="number" id="obj-y" step="0.1" />
+              </div>
+              <div class="form-row">
+                <label>Pos Z</label>
+                <input type="number" id="obj-z" step="0.1" />
+              </div>
+            </div>
+            <div class="form-grid-3">
+              <div class="form-row">
+                <label>Rotasi Y</label>
+                <input type="number" id="obj-ry" step="0.1" />
+              </div>
+              <div class="form-row">
+                <label>Skala</label>
+                <input type="number" id="obj-scale" min="0.1" max="5" step="0.1" />
+              </div>
+              <div class="form-row">
+                <label>Warna</label>
+                <input type="color" id="obj-color" />
+              </div>
+            </div>
+            <div class="form-row" id="anim-pose-row">
+              <label>Animasi Karakter di Shot Ini</label>
+              <select id="obj-anim">
+                <option value="idle">Idle (Napas santai)</option>
+                <option value="talk">Talk (Bicara)</option>
+                <option value="walk">Walk (Jalan)</option>
+                <option value="shock">Shock (Kaget)</option>
+                <option value="wave">Wave (Melambai)</option>
+              </select>
+            </div>
+            <button id="btn-del-obj" class="btn-danger full">Hapus Objek</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: CAMERA -->
+        <div id="tab-camera" class="tab-pane">
+          <div class="form-grid-2">
+            <button id="btn-set-cam-start" class="btn-dark">Kunci Kamera Awal</button>
+            <button id="btn-set-cam-end" class="btn-dark">Kunci Kamera Akhir</button>
+          </div>
+          <p class="hint">Putar & zoom layar 3D di atas dengan jari, lalu kunci posisi awal dan akhir shot.</p>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label>Kurva Gerak</label>
+              <select id="cam-ease">
+                <option value="easeInOutCubic">Halus (Ease In-Out)</option>
+                <option value="linear">Konstan (Linear)</option>
+                <option value="easeOutCubic">Cepat lalu Pelan</option>
+                <option value="easeOutBack">Membal (Bounce)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Camera Shake</label>
+              <select id="cam-shake">
+                <option value="0">Mati</option>
+                <option value="0.12">Ringan</option>
+                <option value="0.3">Kuat</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
